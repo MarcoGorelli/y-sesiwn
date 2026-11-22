@@ -4,7 +4,7 @@ Decisions the owner has made, and things earlier critiques got wrong. Drop any f
 
 ## Already handled (an earlier critique was wrong)
 
-- **"No warning by Play when offline and the piano sounds aren't saved."** This is already handled. `fillSoundNote` (site/app.js) shows a note under the player when there's no signal. If no sounds are saved at all, it also disables Play ("Needs a signal the first time"). If only some are saved, it says which will sound. Once anything has been played, every note is saved automatically. A headless or online screenshot never shows this note, so check `fillSoundNote` / `.sound-note` before reporting it.
+- **"No warning by Play when offline and the piano sounds aren't saved."** This is already handled. `fillSoundNote` (site/app.js) shows a note under the player when there's no signal. If no sounds are saved at all, it says playing needs a signal the first time (Play is deliberately left enabled: the browser's "offline" can be wrong, so the note waits for a real request to fail, `checkSignal`). If only some are saved, it says which will sound. Once anything has been played, every note is saved automatically. A headless or online screenshot never shows this note, so check `fillSoundNote` / `.sound-note` before reporting it.
 
 ## Declined on purpose
 

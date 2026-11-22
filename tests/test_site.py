@@ -4510,8 +4510,8 @@ def test_tune_samples_asked_for_once(page, site):
 
 def test_sound_note_under_the_player(browser, site):
     # On a phone, once a tune is played, every piano note is saved by itself. Before that,
-    # with no signal, Play waits for a signal and says why (rather than playing silence);
-    # with some notes saved, it says which will still sound.
+    # with no signal, a note says Play needs one the first time; with some notes saved, it
+    # says which will still sound. Play is never disabled for it.
     context = browser.new_context(**PHONE)
     page = context.new_page()
     page.goto(site + "?tune=glandyfi")
@@ -4520,17 +4520,35 @@ def test_sound_note_under_the_player(browser, site):
     assert note.is_hidden() and page.locator(".score .save-sounds").count() == 0
     context.set_offline(True)
     page.evaluate("dispatchEvent(new Event('offline'))")
+    page.wait_for_function("state.noSignal")
     assert "no piano sounds on this device yet" in note.inner_text()
-    assert page.locator(".abcjs-midi-start").is_disabled()
+    assert page.locator(".abcjs-midi-start").is_enabled()
     assert note.bounding_box()["y"] < page.locator(".score .abcjs-staff").first.bounding_box()["y"]  # above the music
     page.evaluate("state.sounds = { saved: 5, total: 90 }; refreshOfflineCards()")  # a few notes played before
     assert "notes you've played before will sound" in note.inner_text()
-    assert page.locator(".abcjs-midi-start").is_enabled()
     context.set_offline(False)
     page.evaluate("dispatchEvent(new Event('online'))")
     page.evaluate("soundPlayed()")
     page.wait_for_function("state.sounds.saved === state.sounds.total", timeout=30000)
     assert note.is_hidden()
+    context.close()
+
+
+def test_sound_note_asks_the_network(browser, site):
+    # An app's own browser, opened from a link, can say it's offline with a signal
+    # (navigator.onLine false). The network is asked: it answers, so no note, Play plays.
+    context = browser.new_context(**PHONE)
+    context.add_init_script("Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false })")
+    page = context.new_page()
+    page.goto(site + "?tune=glandyfi")
+    page.wait_for_function("state.offlineReady && state.sounds", timeout=30000)
+    note = page.locator(".sound-note")
+    page.evaluate("state.sounds = { saved: 0, total: 90 }; state.noSignal = true; refreshOfflineCards()")
+    assert "no piano sounds on this device yet" in note.inner_text()  # as it was, said on onLine alone
+    page.evaluate("dispatchEvent(new Event('offline'))")
+    page.wait_for_function("!state.noSignal", timeout=10000)
+    assert note.is_hidden()
+    assert page.locator(".abcjs-midi-start").is_enabled()
     context.close()
 
 

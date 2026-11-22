@@ -176,6 +176,7 @@ const state = {
   offlineFailed: false,  // …or saving it failed this visit
   sounds: null,         // how many piano notes it keeps: { saved, total }
   played: savedPlayed(),  // anything has been played on this device (see saveAllSounds)
+  noSignal: false,  // the network itself said so, not only the browser (checkSignal)
   savingSounds: false,  // while it saves the rest, asked for on the offline card
   updated: false,       // a new version is saved (a deploy): the next page opens it (openUpdated)
   setEditOpen: false,   // a set's Tunes and keys unfolded (once it has tunes), kept while the site is open
@@ -3548,7 +3549,7 @@ function drawScore(tune, paper, audio, chart, onSpeed = () => {}) {
     bar.replaceWith(track);
     track.append(bar, seek);  // moved, not copied: abcjs keeps its hold on the bar
   }
-  // A new player: Play waits for a signal if there are no sounds to play (fillSoundNote).
+  // A new player: the note over it says what will sound with no signal (fillSoundNote).
   queueMicrotask(() => paper.closest(".score")?.querySelectorAll(".sound-note").forEach(fillSoundNote));
   audio.querySelector(".abcjs-midi-reset")?.addEventListener("click", () => { startAt = null; showState(); });
   // (said before abcjs's own goes back, which lights the first note straight away)
@@ -6158,16 +6159,12 @@ function saveSoundsButton(label = tr("Save them now", "Eu cadw nawr")) {
 
 function fillSoundNote(note) {
   const { saved, total } = state.sounds ?? {};
-  const offline = state.offlineReady && !navigator.onLine;
-  // No signal and not one note saved: playing would be silent, so Play waits for a signal
-  // and says why, rather than running with no sound.
-  const silent = offline && saved === 0;
-  const play = note.closest(".score")?.querySelector(".abcjs-midi-start");
-  if (play && !play.classList.contains("abcjs-pushed")) {
-    play.disabled = silent;
-    play.title = silent ? tr("Needs a signal the first time", "Angen signal y tro cyntaf") : tr("Play / pause (space bar)", "Chwarae / oedi (bylchwr)");
-  }
-  if (silent) {
+  // No signal only once a real request has failed (checkSignal): the browser's own word
+  // for it (navigator.onLine) can be wrong, as in an app's own browser opened from a link
+  // (Facebook, WhatsApp…), which can say offline with a signal. Play is never disabled
+  // for it: pressed with a signal after all, it fetches the notes it needs.
+  const offline = state.offlineReady && state.noSignal;
+  if (offline && saved === 0) {
     note.replaceChildren(tr("No signal, and no piano sounds on this device yet: playing needs a signal the first time. After that, every tune plays anywhere.",
       "Dim signal, a dim synau piano ar y ddyfais hon eto: mae angen signal i chwarae y tro cyntaf. Wedi hynny, mae pob alaw'n chwarae yn unrhyw le."));
   } else if (offline && saved < total) {
@@ -6176,8 +6173,28 @@ function fillSoundNote(note) {
   } else note.replaceChildren();
   note.hidden = !note.childNodes.length;
 }
-window.addEventListener("online", refreshOfflineCards);
-window.addEventListener("offline", refreshOfflineCards);
+
+// Whether there's a signal, asked of the network itself when the browser says there's
+// none: a HEAD request, which the worker leaves to the network (sw.js answers only GETs),
+// and no-store, so no copy answers it either. Got through: a signal after all, so the
+// piano's notes can be saved as usual.
+let signalChecks = 0;
+function checkSignal() {
+  if (navigator.onLine) {
+    state.noSignal = false;
+    refreshOfflineCards();
+    return;
+  }
+  const check = ++signalChecks;
+  fetch("sw.js", { method: "HEAD", cache: "no-store" }).then((answer) => answer.ok, () => false).then((ok) => {
+    if (check !== signalChecks) return;  // an older check, answered late
+    state.noSignal = !ok;
+    if (ok && state.offlineReady) askWorker(saveAllSounds() ? "save-sounds" : "sounds?");
+    refreshOfflineCards();
+  });
+}
+window.addEventListener("online", checkSignal);
+window.addEventListener("offline", checkSignal);
 
 function fillOfflineCard(card) {
   const full = card.classList.contains("full");
@@ -7518,6 +7535,7 @@ function soundPlayed() {
   state.played = true;
   try { localStorage.setItem("played", "1"); } catch {}
   if (state.offlineReady && saveAllSounds()) askWorker("save-sounds");
+  if (state.noSignal) checkSignal();  // something played: perhaps a signal after all
   refreshOfflineCards();
 }
 
@@ -7576,7 +7594,7 @@ if ("serviceWorker" in navigator && !EMBED) {
     state.offlineReady = true;
     state.offlineFailed = false;
     askWorker(saveAllSounds() ? "save-sounds" : "sounds?");
-    refreshOfflineCards();
+    checkSignal();
   });
 }
 

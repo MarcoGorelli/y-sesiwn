@@ -259,6 +259,21 @@
       "confirmed": "2026-10-13"
     },
     {
+      "venue": "Patrick's Bar",
+      "address": "59 Holyhead Road, Bangor LL57 2HE",
+      "town": "Bangor",
+      "county": "Gwynedd",
+      "lat": 53.2284,
+      "lon": -4.1358,
+      "day": "Thursday",
+      "repeat": "weekly",
+      "start": "21:00",
+      "music": "Trad and folk music, Irish, Welsh, Scots and more, in Upper Bangor. Tunes and songs.",
+      "music_cy": "Cerddoriaeth draddodiadol a gwerin, o Iwerddon, Cymru, yr Alban a mwy, ym Mangor Uchaf. Alawon a chaneuon.",
+      "link": "https://www.facebook.com/BangorSessioner",
+      "confirmed": "2026-11-29"
+    },
+    {
       "name": "Noson Werin y Fic",
       "venue": "Y Fic",
       "address": "Stryd Fawr, Bethesda LL57 3AN",

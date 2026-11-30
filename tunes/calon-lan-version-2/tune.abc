@@ -1,0 +1,41 @@
+X:1
+T:Calon Lân (version 2)
+R:cân
+C:John Hughes
+S:Sent by Steve Jeans
+N:In four parts: soprano, alto, tenor and bass. Words by Daniel James (Gwyrosydd, 1847–1920).
+%%score { ( 1 2 ) | ( 3 4 ) }
+M:3/4
+L:1/8
+V:1 treble nm="S"
+V:2 treble nm="A"
+V:3 bass nm="T"
+V:4 bass nm="B"
+K:G
+[V:1] DG | B3 G AB | G2 D2 EF | G3 E cB | (B2 A2) ||
+w: 1.~Nid wy'n go-fyn by-wyd moe-thus, aur y byd na'i ber-lau mân, _
+w: 2.~Pe dy-mu-nwn o-lud by-dol, chwim a-den-ydd id-do sydd; _
+w: 3.~Hwyr a bo-re fy ny-mu-niad, gwyd i'r nef ar a-dain cân _
+[V:2] B,B, | D3 B, CD | D2 B,2 CC | B,3 C ED | D4 ||
+[V:3] G,G, | G,3 G, G,G, | B,2 G,2 G,A, | G,3 G, G,G, | (G,2 F,2) ||
+[V:4] G,,G,, | G,,3 G,, G,,G,, | G,,2 G,,2 C,A,, | E,3 C, A,,(B,,/C,/) | D,4 ||
+%
+[V:1] DG | B3 G AB | G2 E2 GF/E/ | D3 G GF | G4 ||
+w: Go-fyn 'rwyf am ga-lon ha-pus, ca-lon _ o-nest, ca-lon lân.
+w: Go-lud ca-lon lân, rin-we-ddol, yn dwyn _ by-thol el-w fydd.
+w: Ar i Dduw, er mwyn fy Ngheid-wad, ro-ddi _ i-mi ga-lon lân.
+[V:2] B,B, | D3 D DG | D2 C2 ED/C/ | B,3 D DD | D4 ||
+[V:3] G,G, | G,3 B, CD | (B,G,) G,2 G,G, | G,3 B, A,C | B,4 ||
+[V:4] D,B,, | G,,3 G,, G,,G,, | (G,,B,,) C,2 C,C, | D,3 D, D,D, | G,4 ||
+%
+[V:1] B>G | d3 B AG | G2 F2 A>B | c3 c BA | B4 ||
+w: Ca-lon lân yn llawn dai-o-ni, tec-ach yw na'r li-li dlos;
+[V:2] D>D | G3 G FG | D2 D2 D>G | F3 F GF | G4 ||
+[V:3] G,>B, | B,3 D DD | B,A, A,2 A,>A, | A,2 D2 DD | D4 ||
+[V:4] G,>G, | G,3 G,, A,,B,, | D,2 D,2 D,>D, | D,3 D, D,D, | G,4 ||
+%
+[V:1] DD | E3 E FF | G2 A2 GA | B3 G A/G/F | G4 |]
+w: Dim ond ca-lon lân all ga-nu, ca-nu'r dydd a cha-* nu'r nos.
+[V:2] DD | C3 C DD | D2 D2 B,C | D3 D DD | D4 |]
+[V:3] G,G, | G,3 A, A,C | B,2 A,2 G,F, | G,3 B, C/B,/A, | B,4 |]
+[V:4] B,,B,, | C,3 A,, D,D, | G,2 F,2 E,_E, | D,3 D, D,D, | G,,4 |]

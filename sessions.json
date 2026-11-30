@@ -96,11 +96,13 @@
       "county": "Swansea",
       "lat": 51.6163,
       "lon": -3.9595,
-      "day": "Wednesday",
-      "repeat": "monthly",
-      "nth": -1,
+      "repeat": "dates",
+      "dates": [
+        "2026-12-02",
+        "2026-12-23"
+      ],
       "start": "19:00",
-      "confirmed": "2026-10-20"
+      "confirmed": "2026-11-30"
     },
     {
       "kind": "tune club",

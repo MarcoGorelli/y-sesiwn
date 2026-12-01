@@ -1737,7 +1737,8 @@ ENGLISH_ON_PURPOSE = {"abcjs Quick Editor", "Add file → Create new file", "Com
                       "Create pull request", "Edit this file", "pull request", "Add to Home Screen",
                       "Windows, Mac, Linux", "F2 F GFG | AFD DFA | …", "Google Sites",  # the platforms' own names
                       # Welsh on the English pages too
-                      "Diolch yn fawr", "Cymdeithas Offerynnau Traddodiadol Cymru", "Alawon Sesiwn"}  # and CLERA's tune books
+                      "Diolch yn fawr", "Cymdeithas Offerynnau Traddodiadol Cymru", "Alawon Sesiwn",  # and CLERA's tune books
+                      "Nadolig Llawen", "Blwyddyn Newydd Dda"}  # the season's token's greeting, in December and at New Year
 
 
 @pytest.mark.parametrize("path", [

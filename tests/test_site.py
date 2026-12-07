@@ -1035,7 +1035,8 @@ def test_map(page):
     merged = sum(int(n) for n in page.locator(".merged text").all_text_contents())
     assert dots + merged == page.locator(".place-list li").count() > 50
     caernarfon = page.evaluate("state.data.places.findIndex((p) => p.name === 'Caernarfon')")
-    page.hover(f".target[data-place='{caernarfon}']", force=True)
+    # Its own dot, or the numbered one it's merged into with places nearby (Llanfaglan).
+    page.hover(f".target[data-place='{caernarfon}']:not(.off), .merged .target[data-places~='{caernarfon}']", force=True)
     assert "Castell Caernarfon" in page.locator(".map-popup").inner_text()
     page.goto_site("?tune=machynlleth")
     assert page.locator(".card.place h2").inner_text() == "On the map"  # not "Machynlleth" twice
@@ -1511,7 +1512,7 @@ def test_map_on_a_phone(browser, site):
     page.goto(site + "?page=map")
     page.wait_for_selector(".wales-map .merged .target")
     caernarfon = page.evaluate("state.data.places.findIndex((p) => p.name === 'Caernarfon')")
-    page.tap(f".target[data-place='{caernarfon}']", force=True)
+    page.tap(f".target[data-place='{caernarfon}']:not(.off), .merged .target[data-places~='{caernarfon}']", force=True)
     page.wait_for_timeout(600)  # longer than the delay before a mouse-out closes it
     assert page.locator(".map-popup").is_visible()
     assert "Castell Caernarfon" in page.locator(".map-popup").inner_text()

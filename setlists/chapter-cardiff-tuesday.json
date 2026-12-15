@@ -2,7 +2,7 @@
   "setlists": [
     {"date": "2026-11-10", "tunes": [
       {"tune": "hel-y-sgwarnog-version-2", "key": "D major"},
-      {"tune": "cambro-brython-3-version-2", "key": "G major"},
+      {"tune": "cambro-brython-3", "key": "G major"},
       {"tune": "polca-d-auvergne", "key": "G major"},
       {"tune": "diferiad-y-gerwyn-version-2", "key": "D major"},
       {"tune": "ril-abergwaun", "key": "D major"},
@@ -515,7 +515,7 @@
       {"tune": "mynydd-yr-heliwr", "key": "A Dorian"},
       {"tune": "byth-adre", "key": "A major"},
       {"tune": "jo-s-highland-cake", "key": "G major"},
-      {"tune": "cambro-brython-3-version-2", "key": "G major"},
+      {"tune": "cambro-brython-3", "key": "G major"},
       {"tune": "dic-y-cymro", "key": "D major"},
       {"tune": "diferiad-y-gerwyn-version-2", "key": "D major"},
       {"tune": "jigolo", "key": "A major"},
@@ -659,7 +659,7 @@
       {"tune": "jigolo", "key": "A major"},
       {"tune": "codiad-yr-ehedydd-version-2", "key": "D major"},
       {"tune": "hel-y-sgwarnog-version-2", "key": "D major"},
-      {"tune": "cambro-brython-3-version-2", "key": "G major"},
+      {"tune": "cambro-brython-3", "key": "G major"},
       {"tune": "dic-y-cymro", "key": "D major"},
       {"tune": "coleg-y-brifysgol-abertawe", "key": "D minor"},
       {"tune": "hen-ferchetan-version-2", "key": "D Dorian"},

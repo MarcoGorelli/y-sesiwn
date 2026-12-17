@@ -73,6 +73,19 @@ PATCHES = {
         ('switch(n[h]!==u&&(n[h]||u!==p)||e.courtesy||(u=""),c)', 'switch(n[h+c]!==u&&(n[h+c]||u!==p)||e.courtesy||(u=""),c)'),
         ("return c>4&&(h=h.toLowerCase()),{acc:u,name:h,upper:h.toUpperCase()}",
          "return c>4&&(h=h.toLowerCase()),{acc:u,name:h,upper:d[s]+c}"),
+        # The sound of a trill, mordent or turn went a whole tone up or down (a turn: up a
+        # tone, down a semitone) whatever the key, so a trill on E in D went to F, not F#. Its
+        # notes now come from the scale: the notes a step above and below on the stave (V),
+        # in the key and the bar's accidentals. The ornament (z) is given how far away they
+        # are, up (U) and down (D). Test: test_ornaments_keep_to_the_scale.
+        ("z(m.noteModification,T)", "z(m.noteModification,T,V({pitch:y.pitch+1})-k,k-V({pitch:y.pitch-1}))"),
+        ("function z(e,t){", "function z(e,t,U,D){"),
+        ("for(var i=2;n>0;)", "for(var i=U;n>0;)"),  # trill
+        ("i=2===i?0:2", "i=i===U?0:U"),
+        ('n-=a,r+=a,u.push({cmd:"note",pitch:t.pitch+2,', 'n-=a,r+=a,u.push({cmd:"note",pitch:t.pitch+U,'),  # pralltriller
+        ("pitch:t.pitch-2,volume:t.volume,start:r,", "pitch:t.pitch-D,volume:t.volume,start:r,"),  # mordent
+        ('a=t.duration/4,u.push({cmd:"note",pitch:t.pitch+2,', 'a=t.duration/4,u.push({cmd:"note",pitch:t.pitch+U,'),  # turn
+        ("pitch:t.pitch-1,volume:t.volume,start:r+2*a", "pitch:t.pitch-D,volume:t.volume,start:r+2*a"),
     ],
 }
 

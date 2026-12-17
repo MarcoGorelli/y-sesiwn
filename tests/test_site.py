@@ -308,6 +308,23 @@ def test_transposing_accidentals(page, key, before, shift, new_key, after):
     assert out.split("\n")[2:4] == [f"K:{new_key}", f"{after}|"]
 
 
+@pytest.mark.parametrize("notes, played", [
+    ("TE4", [2, 0]), ("TF4", [1, 0]), ("Tc4", [1, 0]),  # a trill: up to F#, G and D in D
+    ("=F TE4", [1, 0]), ("=F TE4 | TE4", [2, 0]),  # a bar's accidental, until the bar line
+    ("!turn!c4", [1, 0, -2]), ("!mordent!G4", [0, -1]), ("PF4", [0, 1]),
+])
+def test_ornaments_keep_to_the_scale(page, notes, played):
+    # abcjs played a trill, turn or mordent a whole tone away (a turn: up a tone, down a
+    # semitone) whatever the key. Fixed in our copy of abcjs (PATCHES in download_assets.py).
+    page.goto_site()
+    abc = f"X:1\nL:1/8\nK:D\n{notes}|\n"
+    out = page.evaluate("""(abc) => { const v = ABCJS.renderAbc('*', abc)[0];
+      const notes = v.setUpAudio().tracks.flat().filter((e) => e.cmd === 'note');
+      const last = v.lines[0].staff[0].voices[0].filter((el) => el.el_type === 'note').at(-1).midiPitches[0];
+      return [...new Set(notes.filter((e) => e.start >= last.start).map((e) => e.pitch - last.pitch))]; }""", abc)
+    assert out == played
+
+
 def drawn_range(page, abc_js):
     # The lowest and highest MIDI pitch of a tune's notes, as abcjs reads them.
     return page.evaluate("""(abc) => { const v = ABCJS.renderAbc('*', abc)[0]; v.setUpAudio();

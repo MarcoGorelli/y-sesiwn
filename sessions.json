@@ -193,6 +193,24 @@
       "confirmed": "2026-10-03"
     },
     {
+      "venue": "Tŷ Helen",
+      "address": "Llandybie, Ammanford",
+      "town": "Llandybie",
+      "town_cy": "Llandybïe",
+      "county": "Carmarthenshire",
+      "lat": 51.8205,
+      "lon": -4.0029,
+      "day": "Sunday",
+      "repeat": "monthly",
+      "nth": 3,
+      "start": "14:00",
+      "end": "16:30",
+      "music": "Welsh tunes, at Helen's house in the village. If you'd like to come, email her (helenadamfiddle@gmail.com) for the address.",
+      "music_cy": "Alawon Cymreig, yn nhŷ Helen yn y pentref. Os hoffech chi ddod, e-bostiwch hi (helenadamfiddle@gmail.com) am y cyfeiriad.",
+      "link": "https://tunelines.com/",
+      "confirmed": "2026-12-18"
+    },
+    {
       "venue": "Afan Mountain Lodge",
       "address": "Afan Road, Duffryn Rhondda, Port Talbot SA13 3ES",
       "town": "Duffryn Rhondda",

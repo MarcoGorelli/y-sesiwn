@@ -15,7 +15,7 @@
     {"name": "Bangor Is-y-coed", "lat": 52.995, "lon": -2.91, "tunes": ["ymdaith-mwnge"]},
     {"name": "Bannau Brycheiniog", "lat": 51.884, "lon": -3.437, "tunes": ["the-bittern-of-the-beacons"]},
     {"name": "Bedwas", "lat": 51.591, "lon": -3.199, "tunes": ["pe-cawn-i-hon"]},
-    {"name": "Y Bermo", "lat": 52.721, "lon": -4.054, "tunes": ["ymdaith-gwirfoddolwyr-y-bermo"]},
+    {"name": "Y Bermo", "lat": 52.721, "lon": -4.054, "tunes": ["traeth-y-bermo", "ymdaith-gwirfoddolwyr-y-bermo"]},
     {"name": "Brandy Cove", "lat": 51.571, "lon": -4.033, "tunes": ["brandy-cove"]},
     {"name": "Bwlch Llanberis", "lat": 53.083, "lon": -4.047, "tunes": ["bwlch-llanberis"]},
     {"name": "Cader Idris", "lat": 52.7, "lon": -3.908, "tunes": ["cader-idris", "the-height-of-cader-idris"]},

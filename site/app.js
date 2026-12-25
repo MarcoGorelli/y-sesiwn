@@ -5248,8 +5248,9 @@ function nextSession(session, today = new Date()) {
   return null;
 }
 
-// "7–9pm", "8:30–11pm", "from 9pm" (Welsh: yh, the evening; yb, the morning).
+// "7–9pm", "8:30–11pm", "from 9pm" (Welsh: yh, the evening; yb, the morning); "time to be announced" if none is given yet.
 function sessionTime({ start, end }) {
+  if (!start) return tr("time to be announced", "amser i'w gyhoeddi");
   const part = (time) => {
     const [h, m] = time.split(":").map(Number);
     return { text: `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}`, pm: h >= 12 };
@@ -5313,7 +5314,8 @@ const LONDON = ["BEGIN:VTIMEZONE", "TZID:Europe/London",
 function sessionCalendar(session, first) {
   const text = (t) => t.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
   const stamp = (date, time) => `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}T${time.replace(":", "")}00`;
-  const [h, m] = session.start.split(":").map(Number);
+  // No start time yet: an all-day event.
+  const [h, m] = (session.start ?? "00:00").split(":").map(Number);
   let end = session.end;
   if (!end) end = `${String((h + 2) % 24).padStart(2, "0")}:${String(m).padStart(2, "0")}`;  // no end time: two hours
   const rule = session.repeat === "weekly" ? `FREQ=WEEKLY;BYDAY=${ICS_DAYS[session.day]}`
@@ -5322,7 +5324,7 @@ function sessionCalendar(session, first) {
   const until = session.until ? `;UNTIL=${session.until.replaceAll("-", "")}T235959Z` : "";
   // A session on announced dates: an event for each date to come, none repeating.
   const days = session.repeat === "dates" ? upcomingDates(session, first) : [first];
-  const after = (day) => (end <= session.start ? new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1) : day);  // past midnight
+  const after = (day) => (!session.start || end <= session.start ? new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1) : day);  // past midnight
   const page = `https://ysesiwn.cymru/${sessionUrl(session)}`;
   const about = [session.music ? tr(session.music, session.music_cy ?? session.music) : null,
     tr("Times change: check before you go.", "Mae amseroedd yn newid: gwiriwch cyn mynd."),
@@ -5331,7 +5333,8 @@ function sessionCalendar(session, first) {
     ...days.flatMap((day) => ["BEGIN:VEVENT",
       `UID:${session.id}${session.repeat === "dates" ? `-${stamp(day, "00:00").slice(0, 8)}` : ""}@ysesiwn.cymru`,
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
-      `DTSTART;TZID=Europe/London:${stamp(day, session.start)}`, `DTEND;TZID=Europe/London:${stamp(after(day), end)}`,
+      ...(session.start ? [`DTSTART;TZID=Europe/London:${stamp(day, session.start)}`, `DTEND;TZID=Europe/London:${stamp(after(day), end)}`]
+        : [`DTSTART;VALUE=DATE:${stamp(day, "00:00").slice(0, 8)}`, `DTEND;VALUE=DATE:${stamp(after(day), "00:00").slice(0, 8)}`]),
       session.repeat === "dates" ? null : `RRULE:${rule}${until}`,
       `SUMMARY:${text(session.name ?? `${tr("Session", "Sesiwn")}: ${session.venue}`)}`,
       `LOCATION:${text(`${session.venue}, ${session.address}`)}`, `DESCRIPTION:${text(about)}`, `URL:${session.link ?? page}`,
@@ -5459,7 +5462,7 @@ const SOON_DAYS = 7, ANNOUNCED_DAYS = 28;
 function comingUp(sessions) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const all = sessions.map((s) => ({ s, next: nextSession(s) })).filter(({ next }) => next)
-    .sort((a, b) => a.next - b.next || (a.s.start < b.s.start ? -1 : 1));
+    .sort((a, b) => a.next - b.next || ((a.s.start ?? "") < (b.s.start ?? "") ? -1 : 1));
   const days = ({ next }) => (next - today) / 864e5;
   return { soon: all.filter((x) => days(x) < SOON_DAYS),
     later: all.filter((x) => days(x) >= SOON_DAYS && days(x) < ANNOUNCED_DAYS && x.s.repeat === "dates") };

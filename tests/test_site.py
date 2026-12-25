@@ -3116,8 +3116,12 @@ def test_session_dates(page):
     assert when(fortnightly) == "2026-10-15"  # not before it starts
     assert when(fortnightly, "2026-10-16") == "2026-10-29" and when(fortnightly, "2026-10-30") == "2026-11-12"  # clocks change between
     times = page.evaluate("""() => [sessionTime({ start: "19:00", end: "21:00" }), sessionTime({ start: "20:30", end: "23:00" }),
-      sessionTime({ start: "11:00", end: "13:00" }), sessionTime({ start: "21:00" })]""")
-    assert times == ["7–9pm", "8:30–11pm", "11am–1pm", "from 9pm"]
+      sessionTime({ start: "11:00", end: "13:00" }), sessionTime({ start: "21:00" }), sessionTime({})]""")
+    assert times == ["7–9pm", "8:30–11pm", "11am–1pm", "from 9pm", "time to be announced"]
+    # No time yet: an all-day event in the calendar file.
+    ics = page.evaluate("""() => sessionCalendar({ id: "x", venue: "V", address: "A", repeat: "dates", dates: ["2027-01-13"] },
+      new Date("2027-01-13T12:00"))""")
+    assert "DTSTART;VALUE=DATE:20270113" in ics and "DTEND;VALUE=DATE:20270114" in ics
     # A session on announced dates: the next one to come (today's included), or none.
     on_dates = {"repeat": "dates", "dates": ["2026-10-22", "2026-11-19"]}
     assert when(on_dates) == "2026-10-22" and when(on_dates, "2026-10-22") == "2026-10-22"

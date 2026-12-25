@@ -1,5 +1,5 @@
 {
-  "_comment": "Sessions where Welsh tunes are played, for the Sessions page (sesiynau/). Each: venue, address, town (town_cy if its Welsh name differs), county (a Welsh principal area in English, or \"Outside Wales\"), lat, lon, day (Monday … Sunday), repeat (\"weekly\"; \"fortnightly\", with from: the date of one it meets on; or \"monthly\" with nth: 1-4, or -1 for the last; or \"dates\" for a session on announced dates, with dates: [\"2026-10-22\", …] in order and no day: add each new date as it's announced, and leave past ones in), start and end (24-hour \"19:00\"; end optional), and confirmed (the date someone last checked it's running as listed). Optional: kind (\"tune club\" for a club where people learn tunes together; a session otherwise), name (the session's own name), from and until (a season), music and music_cy (what's played), link (the session's or venue's page). Check a session again whenever someone writes in about it, and update confirmed.",
+  "_comment": "Sessions where Welsh tunes are played, for the Sessions page (sesiynau/). Each: venue, address, town (town_cy if its Welsh name differs), county (a Welsh principal area in English, or \"Outside Wales\"), lat, lon, day (Monday … Sunday), repeat (\"weekly\"; \"fortnightly\", with from: the date of one it meets on; or \"monthly\" with nth: 1-4, or -1 for the last; or \"dates\" for a session on announced dates, with dates: [\"2026-10-22\", …] in order and no day: add each new date as it's announced, and leave past ones in), start and end (24-hour \"19:00\"; end optional; leave both out until a new session's time is announced), and confirmed (the date someone last checked it's running as listed). Optional: kind (\"tune club\" for a club where people learn tunes together; a session otherwise), name (the session's own name), from and until (a season), music and music_cy (what's played), link (the session's or venue's page). Check a session again whenever someone writes in about it, and update confirmed.",
   "sessions": [
     {
       "name": "Noson Lawen: Folk in the Bar",
@@ -228,6 +228,22 @@
       "music": "Traditional Welsh music: bring an instrument and join in, or just sit and enjoy the tunes and the energy.",
       "music_cy": "Cerddoriaeth Gymreig draddodiadol: dewch ag offeryn ac ymuno, neu eisteddwch a mwynhau'r alawon a'r egni.",
       "confirmed": "2026-11-19"
+    },
+    {
+      "venue": "The New Plaza",
+      "address": "14 Talbot Road, Port Talbot SA13 1DH",
+      "town": "Port Talbot",
+      "county": "Neath Port Talbot",
+      "lat": 51.5922,
+      "lon": -3.7806,
+      "repeat": "dates",
+      "dates": [
+        "2027-01-13"
+      ],
+      "music": "Come and play or listen at an informal session of traditional Welsh music in the bar, led by some of Wales's finest traditional musicians. Part of the Alawon Afan project, run by Calon Afan CIC and funded by Tŷ Cerdd.",
+      "music_cy": "Dewch i chwarae neu i wrando ar sesiwn anffurfiol o gerddoriaeth Gymreig draddodiadol yn y bar, dan arweiniad rhai o gerddorion traddodiadol gorau Cymru. Rhan o brosiect Alawon Afan, gan Gwmni Buddiant Cymunedol Calon Afan, gyda chyllid gan Tŷ Cerdd.",
+      "link": "https://calonafan.org/",
+      "confirmed": "2026-12-25"
     },
     {
       "name": "Sesiwn Werin",

@@ -1452,7 +1452,7 @@ def session_data(today: "date | None" = None) -> list[dict]:
     for i, s in enumerate(json.loads((ROOT / "sessions.json").read_text(encoding="utf-8"))["sessions"]):
         where = f"sessions.json, session {i + 1} ({s.get('venue', '?')})"
         on_dates = s.get("repeat") == "dates"
-        for field in ("venue", "address", "town", "county", "lat", "lon", "repeat", "start", "confirmed",
+        for field in ("venue", "address", "town", "county", "lat", "lon", "repeat", "confirmed",
                       *(("dates",) if on_dates else ("day",))):
             if s.get(field) in (None, "", []):
                 raise SystemExit(f"{where}: no {field}")
@@ -1494,7 +1494,7 @@ def session_data(today: "date | None" = None) -> list[dict]:
                          "town_cy": s.get("town_cy", s["town"]), "county_cy": COUNTIES[s["county"]],
                          "lat": s["lat"], "lon": s["lon"],
                          **({"x": x, "y": y} if s["county"] != "Outside Wales" else {})})
-    return sorted(sessions, key=lambda s: (normalize(s["town"]), DAYS.index(s["day"]), s["start"]))
+    return sorted(sessions, key=lambda s: (normalize(s["town"]), DAYS.index(s["day"]), s.get("start", "")))
 
 
 def upcoming_dates(s: dict, today: "date") -> list["date"]:
@@ -1508,7 +1508,7 @@ def describe_session(s: dict, today: "date | None" = None) -> str:
     'Thursday 22 October 2026, from 19:30', for the static page."""
     from datetime import date
     nth = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th", -1: "Last"}
-    time = f"{s['start']}–{s['end']}" if s.get("end") else f"from {s['start']}"
+    time = (f"{s['start']}–{s['end']}" if s.get("end") else f"from {s['start']}") if s.get("start") else "time to be announced"
     if s["repeat"] == "dates":
         dates = upcoming_dates(s, today or date.today())
         if not dates:
@@ -1560,18 +1560,18 @@ def session_events(sessions: list[dict], today: "date") -> list[dict]:
                  **({"url": s["link"]} if s.get("link") else {})}
         if s["repeat"] == "dates":
             for day in upcoming_dates(s, today):
-                event = {"@type": "Event", **about, "startDate": f"{day.isoformat()}T{s['start']}"}
-                if s.get("end"):
+                event = {"@type": "Event", **about, "startDate": day.isoformat() + (f"T{s['start']}" if s.get("start") else "")}
+                if s.get("start") and s.get("end"):
                     event["endDate"] = f"{day.isoformat()}T{s['end']}"
                 events.append(event)
             continue
-        schedule = {"@type": "Schedule", "byDay": f"https://schema.org/{s['day']}", "startTime": s["start"],
+        schedule = {"@type": "Schedule", "byDay": f"https://schema.org/{s['day']}", **({"startTime": s["start"]} if s.get("start") else {}),
                     "scheduleTimezone": "Europe/London", "repeatFrequency": {"weekly": "P1W", "fortnightly": "P2W"}.get(s["repeat"], "P1M")}
-        if s.get("end"): schedule["endTime"] = s["end"]
+        if s.get("start") and s.get("end"): schedule["endTime"] = s["end"]
         if s["repeat"] == "monthly": schedule["byMonthWeek"] = s["nth"]
         if s.get("from"): schedule["startDate"] = s["from"]
         if s.get("until"): schedule["endDate"] = s["until"]
-        events.append({"@type": "Event", **about, "startDate": f"{nxt.isoformat()}T{s['start']}", "eventSchedule": schedule})
+        events.append({"@type": "Event", **about, "startDate": nxt.isoformat() + (f"T{s['start']}" if s.get("start") else ""), "eventSchedule": schedule})
     return events
 
 

@@ -236,6 +236,7 @@
       "county": "Neath Port Talbot",
       "lat": 51.5922,
       "lon": -3.7806,
+      "start": "19:30",
       "repeat": "dates",
       "dates": [
         "2027-01-13"

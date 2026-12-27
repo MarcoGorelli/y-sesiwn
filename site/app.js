@@ -2423,6 +2423,45 @@ function keepToTheSound(controller) {
   let from = null;
   const kickOff = sound._kickOffSound;
   sound._kickOffSound = (at) => { kickOff(at); from = { time: context.currentTime, at }; };
+  // Repeating, the next time round is started ahead, on the sound's clock, to begin the
+  // moment this one ends. abcjs only starts it once the lit notes have got there: by the
+  // screen's clock, which follows what's heard (later than what's played, by the time
+  // the sound takes to come out, more with Bluetooth), so a gap came at every time round.
+  let queued = null;  // { sources, time, at }: sounds waiting to start at `time`, from `at` in
+  const cancel = () => { queued?.sources.forEach((s) => { try { s.stop(); } catch {} }); queued = null; };
+  const queue = (time, at, cut) => {
+    queued = { time, at, sources: sound.audioBuffers.map((buffer) => {
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(context.destination);
+      source.start(time, at);
+      return source;
+    }) };
+    // (going round before the end of the tune: what's after the part isn't played)
+    if (cut) sound.directSource.forEach((s) => { try { s.stop(time); } catch {} });
+  };
+  const stop = sound.stop;
+  sound.stop = () => { cancel(); return stop(); };  // paused, moved, or made again
+  // The time round started ahead, now taken on as the sound (its `at`, or null if none was).
+  sound.takeQueued = () => {
+    if (!queued) return null;
+    const { sources, time, at } = queued;
+    queued = null;
+    sound.directSource = sources;
+    sound.isRunning = true;
+    sound.pausedTimeSec = undefined;
+    sound.startTimeSec = time - at;
+    from = { time, at };
+    return at;
+  };
+  const LOOK_AHEAD = 2;  // seconds
+  const lookAhead = () => {
+    if (queued || !from || !sound.isRunning || !controller.isLooping) return;
+    const played = from.at + context.currentTime - from.time;  // where the sound is, in seconds
+    const next = controller.cursorControl?.loop?.upcoming?.(played);
+    const wait = next && next.end - played;
+    if (wait > 0 && wait < LOOK_AHEAD) queue(context.currentTime + wait, next.at, next.cut);
+  };
   // The time being heard now: the clock, less the time the sound takes to come out.
   const heard = () => {
     const out = context.getOutputTimestamp?.().contextTime;
@@ -2433,6 +2472,7 @@ function keepToTheSound(controller) {
   timer.doTiming = (stamp) => {
     if (from && sound.isRunning && !timer.isPaused) {
       timer.startTime = stamp - 1000 * (from.at + Math.max(0, heard() - from.time));
+      lookAhead();
     }
     doTiming(stamp);
   };
@@ -2662,7 +2702,24 @@ function repeatLoop(controller, part, settings, onSpeed) {
       then();
     }
   };
+  const events = () => controller.timer.noteTimings.filter((e) => e.type === "event" && e.startChar != null);
+  const inPart = (e) => e.startChar >= part.from && e.startChar < part.to;
   return {
+    // Where the next time round goes on from, and when (both in seconds into the sound),
+    // for it to be started ahead (keepToTheSound): from `played` seconds in, the end of the
+    // part (cut: what's after it isn't played) or the tune. Not while getting faster: the
+    // sound is made again then.
+    upcoming(played) {
+      if (!controller.timer || faster || (settings.speedUp && controller.warp < cap())) return null;
+      const end = controller.timer.lastMoment / 1000;
+      const at = firstNote().milliseconds / 1000;  // (the count-in is for the first time through only)
+      if (part.whole) return { end, at };
+      const all = events();
+      const now = all.findLast((e) => e.milliseconds / 1000 <= played);
+      if (!now || !inPart(now)) return null;
+      const after = all.find((e) => e.milliseconds / 1000 > played && !inPart(e));
+      return after ? { end: after.milliseconds / 1000, at, cut: true } : { end, at };
+    },
     // The player's own loop has brought playback round to the start of the tune.
     cameRound() { round = true; },
     jumped() { inside = false; round = false; },
@@ -2685,8 +2742,12 @@ function repeatLoop(controller, part, settings, onSpeed) {
       // (its time is looked up again after: a faster sound has faster timings). Not straight
       // away: this note may come from a seek (Back to the start, a note tapped), which moves
       // the sound once it has moved the timer, and would undo this one.
+      // Started ahead (keepToTheSound), the sound is already there: only the lit notes go.
       const seek = () => setTimeout(() => {
-        if (state.synth === controller && controller.timer) controller.seek(firstNote().milliseconds / 1000, "seconds");
+        if (state.synth !== controller || !controller.timer) return;
+        const at = controller.midiBuffer.takeQueued?.();
+        if (at != null) controller.timer.setProgress(at, "seconds");
+        else controller.seek(firstNote().milliseconds / 1000, "seconds");
       });
       if (inside) roundAgain(at(), seek); else seek();
       inside = false;
@@ -3580,6 +3641,14 @@ function drawScore(tune, paper, audio, chart, onSpeed = () => {}) {
     const finished = controller.finished;
     controller.finished = () => {
       cursor.loop.cameRound();  // (before abcjs starts again, which plays the first note at once)
+      // The next time round already started ahead (keepToTheSound): the lit notes go round.
+      const at = controller.isLooping ? controller.midiBuffer.takeQueued?.() : null;
+      if (at != null) {
+        controller.timer.reset();
+        controller.timer.start(0);
+        controller.timer.setProgress(at, "seconds");
+        return "continue";
+      }
       const result = finished();
       const first = audioParams.drumIntro && controller.timer?.noteTimings.find((e) => e.type === "event" && e.startChar != null);
       if (result === "continue" && first) controller.seek(first.milliseconds / 1000, "seconds");

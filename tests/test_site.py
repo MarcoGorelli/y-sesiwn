@@ -2778,6 +2778,48 @@ def test_speed_up_arrives(browser, site):
 
 
 @pytest.mark.alone
+@pytest.mark.parametrize("loop", ["-1", "0", "1"])
+def test_repeating_comes_round_with_no_gap(browser, site, loop):
+    # Each time round starts on the sound's clock the moment the last one ends: the whole
+    # tune, a part followed by another (what's after it not played), and the last part.
+    # abcjs started it once the lit notes got there, a little after what was heard.
+    context = browser.new_context(service_workers="block")
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    # Every sound started: when (on the sound's clock), and from how far into it.
+    page.add_init_script("""window.starts = []; const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (when, offset) {
+        if (this.buffer?.duration > 10) starts.push([Math.max(when ?? 0, this.context.currentTime), offset ?? 0]);
+        return start.apply(this, arguments); };""")
+    page.goto(site + "?tune=glandyfi")
+    page.wait_for_selector(".score .abcjs-staff")
+    page.click(".practice-tools summary")  # folded at first
+    page.select_option("#loop-select", loop)
+    page.click(".abcjs-midi-start")
+    page.wait_for_function("document.querySelector('.abcjs-note_playing') && state.synth.timer")
+    # A second before the part (or the tune) ends: when it does, and where it goes back to.
+    end, first = page.evaluate("""() => {
+      const t = state.synth.timer, part = state.synth.cursorControl.part;
+      const events = t.noteTimings.filter((e) => e.type === 'event' && e.startChar != null);
+      const inPart = (e) => part.whole || (e.startChar >= part.from && e.startChar < part.to);
+      const last = events.filter(inPart).at(-1);
+      const end = events.find((e) => e.milliseconds > last.milliseconds && !inPart(e))?.milliseconds ?? t.lastMoment;
+      state.synth.seek((end - 1000) / 1000, 'seconds');
+      return [end / 1000, events.find(inPart).milliseconds / 1000]; }""")
+    page.wait_for_timeout(2000)
+    starts = page.evaluate("starts")
+    (when, offset), (again, at) = starts[-2:]
+    assert abs(offset - (end - 1)) < .01, starts
+    assert abs(again - (when + 1)) < .005 and abs(at - first) < .001, starts
+    # The lit notes go round with it.
+    assert page.evaluate("state.synth.timer.currentMillisecond()") / 1000 < first + 1.5
+    page.click(".abcjs-midi-start")  # pause
+    assert not errors, errors
+    context.close()
+
+
+@pytest.mark.alone
 def test_speed_up_starts_each_time_round_at_the_start(browser, site):
     # Each time faster, the sound is made again and goes on from the start of the time
     # round: it used to go on from the end of the last one (where abcjs still said it was),

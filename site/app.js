@@ -1769,7 +1769,8 @@ const SEASONS = [
     alt: ["A plygain candle in its holder, with holly", "Cannwyll blygain yn ei chanhwyllbren, a chelyn"],
     about: ["The plygain was sung before dawn on Christmas morning, by candlelight: parties of men, and families, singing old Welsh carols in close harmony, one after another, and no carol sung twice. In mid Wales the plygeiniau go on, in the evenings, until the middle of January.",
       "Cynhelid y plygain cyn y wawr fore Nadolig, yng ngolau cannwyll: partïon o ddynion, a theuluoedd, yn canu hen garolau Cymraeg mewn harmoni clos, un ar ôl y llall, heb ganu'r un garol ddwywaith. Yng nghanolbarth Cymru mae'r plygeiniau'n dal i fynd, gyda'r nos, tan ganol Ionawr."],
-    tunes: ["ar-dymor-gaeaf", "mae-gwahoddiad", "mae-r-nos-yn-fwyn-ym-methlehem", "mae-r-nos-yn-ddu", "tua-bethl-em-dref", "wele-gwawriodd", "carol-y-blwch", "dolig-abertawe", "pibddawns-nadolig-kate-broadwood"] },
+    more: ["https://www.plygain.cymru/", "Where and when this year's plygeiniau are, at plygain.cymru", "Ble a phryd mae plygeiniau eleni, ar plygain.cymru"],
+    tunes: ["ar-fore-dydd-nadolig", "ar-dymor-gaeaf", "mae-gwahoddiad", "mae-r-nos-yn-fwyn-ym-methlehem", "mae-r-nos-yn-ddu", "tua-bethl-em-dref", "wele-gwawriodd", "carol-y-blwch", "dolig-abertawe", "pibddawns-nadolig-kate-broadwood"] },
   { id: "mari-lwyd", days: [[12, 27, 1, 12]], art: "mari-lwyd",
     name: ["Y Fari Lwyd", "Y Fari Lwyd"],
     title: ["The Mari Lwyd is at the door", "Mae'r Fari Lwyd wrth y drws"],
@@ -1832,6 +1833,7 @@ function seasonCard() {
       el("h2", { id: "season-heading" }, tr(...season.title)),
       el("p", {}, tr(...season.about)),
       season.verse ? el("p", { class: "season-verse", lang: "cy" }, ...season.verse.flatMap((line, i) => (i ? [el("br"), line] : [line]))) : null,
+      season.more ? el("p", {}, el("a", { href: season.more[0], target: "_blank", rel: "noopener" }, tr(season.more[1], season.more[2]))) : null,
       tunes.length ? el("ul", { class: "pills recent-list", "aria-label": tr(`Tunes for ${season.name[0]}`, `Alawon ${season.name[1]}`) },
         tunes.map((g) => el("li", {}, el("a", { href: tuneUrl(g.slug), "data-route": true }, tuneName(g.slug, g.title))))) : null));
 }

@@ -47,6 +47,7 @@ def test_every_tune_draws(page, piece):
 # Bars that don't fill the time signature, other than a lead-in and the short bars at
 # the end of a part, are usually a slip (a bar line missing or one too many).
 EXPECTED_ODD_BARS = {
+    "ar-fore-dydd-nadolig": "in free metre (M:none): bar lines only at the ends of its lines",
     "ar-gyfer-heddiw-r-bore": "the score bars each pause, and the lead-in after it, as half bars",
     # A note short in Brian Martin's file, and in the tune's N: line; the right note isn't known.
     "castell-aberystwyth": "bar 4 of part B is a quaver short",
@@ -1610,6 +1611,9 @@ def test_seasons(page, site):
     assert page.locator(".brand .brand-season[src$='hwch-ddu-gwta.svg']").is_visible()
     assert page.locator(".brand").get_attribute("href") and page.locator(".brand").inner_text().strip() == "Y Sesiwn"
     assert on("2026-12-25") == "nadolig"
+    # Where to find a plygain this year: a link out, in a new tab.
+    link = page.locator(".season p a")
+    assert link.get_attribute("href") == "https://www.plygain.cymru/" and link.get_attribute("target") == "_blank"
     assert on("2026-12-31") == "calennig" and on("2027-01-01") == "calennig"  # New Year's Eve, in the Mari Lwyd's weeks
     assert on("2027-01-02") == "mari-lwyd"
     assert on("2027-01-13") == "calennig"  # the Hen Galan

@@ -3277,9 +3277,11 @@ def test_session_calendar(page):
     assert "RRULE:FREQ=MONTHLY;BYDAY=2FR" in unfolded and "DTSTART;TZID=Europe/London:" in unfolded and "T200000" in unfolded
     assert "TZID:Europe/London" in unfolded and "LOCATION:Tŷ Tawe\\, 9 Christina Street\\, Swansea SA1 4EW" in unfolded
     assert all(len(line.encode()) <= 75 for line in ics.split("\r\n"))  # long lines folded
-    with page.expect_download() as info:
-        page.click("#session-chapter-cardiff-tuesday .session-links button")
-    unfolded = Path(info.value.path()).read_bytes().decode("utf-8").replace("\r\n ", "")
+    # A season: it repeats until its last night. Called directly, not from a card, since a
+    # real season ends and its card loses the button.
+    unfolded = page.evaluate("""() => sessionCalendar({ id: "chapter-cardiff-tuesday", venue: "Chapter", address: "Market Road",
+      day: "Tuesday", repeat: "weekly", from: "2026-10-06", until: "2026-12-29", start: "19:00", end: "21:00" },
+      new Date(2026, 9, 6))""").replace("\r\n ", "")
     assert "RRULE:FREQ=WEEKLY;BYDAY=TU;UNTIL=20261229T235959Z" in unfolded
     # A session on announced dates: an event for each date to come, none repeating.
     ics = page.evaluate("""() => sessionCalendar({ id: "y-llew-coch-llandeilo", venue: "Y Llew Coch", address: "Stryd y Bont",

@@ -2,11 +2,11 @@
 # Build (cached, so quick after the first time) and start the dev container,
 # with git, gh and a ready-to-use virtualenv set up. Usage:
 #   ./run_docker.sh            # shell in the container
-#   ./run_docker.sh claude     # straight into Claude
+#   ./run_docker.sh claude     # straight into Claude (claude --dangerously-skip-permissions)
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
-ENV_FILE="$HOME/.config/claude-docker/env"
+ENV_FILE="$HOME/.config/claude-docker/ysesiwn.env"
 
 if [ ! -f "$ENV_FILE" ]; then
   echo "Missing $ENV_FILE (should contain GH_TOKEN=...)" >&2
@@ -28,6 +28,12 @@ uv venv -q /tmp/venv
 uv pip install -q -r requirements-dev.txt
 exec "${@:-bash}"
 '
+
+# The container is the sandbox, so Claude runs without permission prompts.
+if [ "${1:-}" = claude ]; then
+  shift
+  set -- claude --dangerously-skip-permissions "$@"
+fi
 
 docker run -it --rm \
   --env-file "$ENV_FILE" \

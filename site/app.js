@@ -424,11 +424,15 @@ function score(query, tune) {
   return Math.max(...tune.search.map((title, i) => titleScore(query, title, i)));
 }
 const bare = (text) => text.replace(/^(y|yr|the) /, "");
+// i, u and y sound alike in Welsh (u and y as i, in the south), so a name spelt by ear
+// is near its own: "pyby" is "Pibydd", "cymru" "Gymry". Only in the near spellings:
+// after the articles are taken off, so "y" stays an article.
+const vowels = (word) => word.replace(/[uy]/g, "i");
 function titleScore(query, title, i) {
   if (title === query || bare(title) === bare(query)) return i ? 2 : 2.2;  // the exact name comes first, the tune's own before another's other name
   if (` ${title}`.includes(` ${query}`)) return 1 + (i ? 0 : 0.2) + (bare(title).startsWith(bare(query)) ? 0.1 : 0);
   const titleWords = words(title);
-  const scores = words(query).map((q) => Math.max(0, ...titleWords.map((t) => ratio(q, t))));
+  const scores = words(query).map((q) => Math.max(0, ...titleWords.map((t) => Math.max(ratio(q, t), ratio(vowels(q), vowels(t))))));
   return (0.99 * scores.reduce((s, x) => s + x, 0)) / scores.length;
 }
 

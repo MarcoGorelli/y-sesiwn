@@ -23,7 +23,7 @@ FILES = {
     "abcjs/abcjs-audio.css": f"{ABCJS}/abcjs-audio.css",
     # Markdown renderer for the static site's guide pages (CONTRIBUTING.md). Since
     # marked 16 its browser build (minified, sets the global marked) is lib/marked.umd.js.
-    "marked/marked.min.js": "https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js",
+    "marked/marked.min.js": "https://cdn.jsdelivr.net/npm/marked@18.4.5/lib/marked.umd.js",
     # The QR code of a tune's link, loaded only when first used.
     "qrcode/qrcode.js": "https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js",
     **{
